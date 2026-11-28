@@ -1,5 +1,7 @@
 # RamScope
 
+> 🇫🇷 Français (par défaut) · [🇬🇧 English](README.en.md)
+
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Roger364/ramscope/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Roger364/ramscope/actions/workflows/ci.yml)
 
