@@ -128,4 +128,4 @@ jobs:
             - `--admin` = élévation UAC au lancement.
             - Sans option = lecture seule par défaut, élévation à la demande depuis l'interface.
 
-            Voir [SAFETY.md](https://github.com/Roger364/q-memory-manager/blob/main/SAFETY.md) et [SECURITY.md](https://github.com/Roger364/q-memory-manager/blob/main/SECURITY.md).
+            Voir [SAFETY.md](https://github.com/Roger364/ramscope/blob/main/SAFETY.md) et [SECURITY.md](https://github.com/Roger364/ramscope/blob/main/SECURITY.md).

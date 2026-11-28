@@ -1,6 +1,6 @@
 # Plan d'améliorations — RamScope, lot 9
 
-**Statut :** plan révisé le 2026-11-14 après évaluation de la revue Hermes-Beam. C7 et C6 sont implémentés localement avec leurs tests ; C6 est validé dans Windows Sandbox pour la propagation des options. C2 est implémenté, poussé et validé le 2026-11-15 par des actions réelles de service, de tâche planifiée et d'entrée de démarrage, chacune suivie d'une restauration dans Windows Sandbox ; le correctif de repli des tâches issu de ces tests est inclus. D9-2a est implémenté dans 9.11 et couvert par 68 tests unitaires au moment du lot, 75 après C3/C4/C5, puis 82 après C1/C14, 86 après C9–C13, puis 83 après C8 (quatre tests de chaînes remplacés par quatre tests Node et un test Rust) ; le test UAC sur un compte standard a été exécuté le 2026-11-15 dans un Windows Sandbox de test (acceptation et annulation réelles). C1, C14, C9–C13, C8 et C15 sont traités ; C3/C4/C5 sont corrigés. La licence MIT est appliquée, publiée et la CI GitHub est verte.
+**Statut :** plan révisé le 2026-11-14 après évaluation de la revue Hermes-Beam. C7 et C6 sont implémentés et couverts par leurs tests ; C6 est validé dans Windows Sandbox pour la propagation des options. C2 est implémenté, poussé et validé le 2026-11-15 par des actions réelles de service, de tâche planifiée et d'entrée de démarrage, chacune suivie d'une restauration dans Windows Sandbox ; le correctif de repli des tâches issu de ces tests est inclus. D9-2a est implémenté dans 9.11 et couvert par 68 tests unitaires au moment du lot, 75 après C3/C4/C5, puis 82 après C1/C14, 86 après C9–C13, puis 83 après C8 (quatre tests de chaînes remplacés par quatre tests Node et un test Rust) ; le test UAC sur un compte standard a été exécuté le 2026-11-15 dans un Windows Sandbox de test (acceptation et annulation réelles). C1, C14, C9–C13, C8 et C15 sont traités ; C3/C4/C5 sont corrigés. La licence MIT est appliquée, publiée et la CI GitHub est verte.
 **Base :** revue WorkBuddy (audit `d08e412`) et revue Hermes-Beam (audit `3673120`) ; plan révisé sur `main` au commit `761343e`, après la fusion de la mise à jour Dependabot.
 **Objectif :** rendre RamScope distribuable sans refonte, en corrigeant d'abord la frontière de confiance, puis les écarts entre le code et la documentation, puis la qualité des tests.
 
@@ -39,11 +39,11 @@ Je ne reprends pas son ordre tel quel :
 | C6 — options CLI perdues à l'élévation | Corrigé le 2026-11-14 | 9.2 | Options conservées, test d'arguments |
 | C7 — chemins système via l'environnement | Corrigé le 2026-11-14 | 9.1 | Chemins système absolus |
 | C8 — tests sur le texte source | Corrigé le 2026-11-15 | 9.9 | Décisions pures testées par Node ; gardes de source limitées |
-| C9 — `extract_exe` et Unicode | Confirmé, déjà connu | 9.8 | Inchangé |
-| C10 — arrêt brutal avec threads actifs | Confirmé, déjà connu | 9.8 | Inchangé |
-| C11 — plage de ports vide | Confirmé, déjà connu | 9.8 | Inchangé |
-| C12 — faute « Irrréversible » | Confirmé, déjà connu | 9.8 | Inchangé |
-| C13 — apostrophe non échappée | Confirmé, déjà connu | 9.8 | Inchangé |
+| C9 — `extract_exe` et Unicode | Corrigé le 2026-11-15 | 9.8 | Corrigé |
+| C10 — arrêt brutal avec threads actifs | Corrigé le 2026-11-15 | 9.8 | Corrigé |
+| C11 — plage de ports vide | Corrigé le 2026-11-15 | 9.8 | Corrigé |
+| C12 — faute « Irrréversible » | Corrigé le 2026-11-15 | 9.8 | Corrigé |
+| C13 — apostrophe non échappée | Corrigé le 2026-11-15 | 9.8 | Corrigé |
 | C14 — zéro mesuré confondu avec absence | Corrigé le 2026-11-15 | 9.7 | Affichage piloté par la nature ; zéro mesuré conservé |
 | C15 — licence absente | Décidé le 2026-11-15 : MIT | 9.10 | Fichiers de licence et de communauté ajoutés |
 
@@ -218,7 +218,7 @@ Total indicatif : **7 à 8 jours**, hors tests réels en VM et hors décision su
 - action exacte du snapshot (service `dmwappushservice`, Manuel → Désactivé) → `200`, point de restauration créé ;
 - restauration interne de ce point (`from: None`) → `200`, service revenu à Manuel.
 
-Les tests unitaires couvrent la fonction pure et le moteur ; ce test HTTP couvre le branchement réel de la route. Depuis ce test, deux tests unitaires supplémentaires couvrent l'arrêt immédiat et la terminaison proposés ; le test de la tâche planifiée en Sandbox a ensuite motivé un test de lecture d'état natif (57 tests au total).
+Les tests unitaires couvrent la fonction pure et le moteur ; ce test HTTP couvre le branchement réel de la route. Depuis ce test, deux tests unitaires supplémentaires couvrent l'arrêt immédiat et la terminaison proposés ; le test de la tâche planifiée en Sandbox a ensuite motivé un test de lecture d'état natif (57 tests au total à cette date ; 83 tests Rust au 2026-11-21).
 
 **Vérification interface (2026-11-15).** L'interface a été ouverte dans Chromium sur le binaire release en mode démonstration. Le service `dmwappushservice` (Manuel → Désactivé) a été sélectionné, confirmé et appliqué : « Application : 1/1 réussi », point de restauration `dfb8a171e56522c1` créé. Le même point a ensuite été restauré depuis l'onglet Restauration : « Restauration : 1/1 réussi », service revenu à Manuel. Le journal navigateur ne contient aucune erreur console et les appels `/api/apply` et `/api/restore` ont répondu `200`. Aucune action n'a été appliquée sur une machine réelle lors de ce test d'interface.
 
@@ -658,7 +658,7 @@ Les tests d'écriture réelle restent limités à une VM ou un Sandbox jetable. 
 
 ## 11. Prochaine action
 
-**Point au 2026-11-15.** C7, C6, C2, C3, C4, C5, C1, C14, C9–C13, C8, C15 et D9-2a sont traités ; la suite compte **83 tests Rust** et **4 tests Node**, tous verts, et la revue documentaire de D9-2a est alignée sur le code (commit `bf5c7fb`). D9-2b reste une conception, non implémentée ; la seule réserve de test de D9-2a est Edge, absent du Sandbox utilisé (le clic DOM a été validé sous Chrome for Testing, même moteur Chromium).
+**Point au 2026-11-21** (code inchangé depuis le 2026-11-15 ; seules la construction, la CI de release et la documentation ont évolué). C7, C6, C2, C3, C4, C5, C1, C14, C9–C13, C8, C15 et D9-2a sont traités ; la suite compte **83 tests Rust** et **4 tests Node**, tous verts, et la revue documentaire de D9-2a est alignée sur le code (commit `bf5c7fb`). D9-2b reste une conception, non implémentée ; la seule réserve de test de D9-2a est Edge, absent du Sandbox utilisé (le clic DOM a été validé sous Chrome for Testing, même moteur Chromium).
 
 D9-2a est clôturé avec les preuves UAC, route, DOM, `--no-admin` et `--host localhost` ; la session déjà élevée n'est pas rétrogradée par `--no-admin`, et cette limite est désormais explicite dans `README.md`, `SAFETY.md`, `PLAN.md` et l'aide CLI.
 

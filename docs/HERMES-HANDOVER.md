@@ -8,7 +8,7 @@
 - **Version :** 1.0.0
 - **Licence :** MIT, copyright Bisse Studio
 
-Ce document est un point d'entrée. Les références faisant autorité restent le code, les tests, [`SAFETY.md`](../SAFETY.md) et [`PLAN-LOT9.md`](../PLAN-LOT9.md). En cas de contradiction, le comportement réel du code et les garde-fous de sécurité priment ; il faut alors corriger la documentation.
+Ce document est un point d'entrée. Les références faisant autorité restent le code, les tests, [`SAFETY.md`](../SAFETY.md) et [`PLAN-LOT9.md`](./PLAN-LOT9.md). En cas de contradiction, le comportement réel du code et les garde-fous de sécurité priment ; il faut alors corriger la documentation.
 
 ## 1. Le projet en bref
 

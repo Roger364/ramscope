@@ -54,7 +54,7 @@ L'interface ne présélectionne aucune action risquée : la sélection de masse 
 - Les 601 règles portent une provenance de **famille** (table RamScope héritée, avec une référence Microsoft Learn, éditeurs, Gestionnaire des tâches ou Planificateur de tâches), pas une URL vérifiée règle par règle. Aucune règle n'est sans source, mais aucune n'a de date de revue individuelle : la valeur est `non datée`. L'interface et le rapport exposent ces deux champs ; l'audit accepte `non datée` ou une date ISO valide, sans imposer la dette actuelle. Une justification peut donc être fausse pour ton usage ; vérifie l'éditeur et le chemin avant d'agir.
 - Les correspondances sont exactes : nom de service, nom d'exécutable, nom d'entrée ou composant/suffixe de chemin selon la table. Une entrée `php` ne déclenche plus la règle `hp`. Hors table, les anciennes heuristiques de nom (« update », « helper », « telemetry ») ne proposent plus d'action : le conseil reste `Unknown`.
 - La liste des services hébergés par un `svchost.exe` est reprise dans le conseil du processus ; la branche qui la rendait inatteignable a été supprimée.
-- Le total réel est de 601 règles, et non 602 : `eventsystem` et `eventsysevent` désignaient le même service COM+ Event System et ont été fusionnés. Voir `PLAN.md`, journal 7.6.
+- Le total réel est de 601 règles, et non 602 : `eventsystem` et `eventsysevent` désignaient le même service COM+ Event System et ont été fusionnés. Voir `docs/PLAN.md`, journal 7.6.
 
 ## Confiance locale (décision D9-1)
 
