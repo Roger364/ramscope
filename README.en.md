@@ -1,6 +1,6 @@
 # RamScope
 
-> [🇫🇷 Français](README.md) · 🇬🇧 English (summary)
+> [🇫🇷 Français (complet)](README.md) · 🇬🇧 English (summary)
 
 ![RamScope overview](docs/screenshots/ramscope-overview.png)
 

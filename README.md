@@ -1,11 +1,11 @@
 # RamScope
 
-> 🇫🇷 Français (par défaut) · [🇬🇧 English](README.en.md)
+> 🇫🇷 Français (complet, par défaut) · [🇬🇧 English (summary)](README.en.md)
 
 ![Vue d’ensemble de RamScope](docs/screenshots/ramscope-overview.png)
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Roger364/ramscope/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Roger364/ramscope/actions/workflows/ci.yml)
+[![CI](https://github.com/Roger364/ramscope/actions/workflows/ci.yml/badge.svg)](https://github.com/Roger364/ramscope/actions/workflows/ci.yml)
 
 RamScope inventorie la mémoire, les services et le démarrage automatique d'un PC Windows 10/11, explique ce qui occupe la RAM, et propose des réglages réversibles. Il ne supprime aucun fichier et ne modifie aucun réglage sans confirmation explicite.
 
@@ -127,7 +127,7 @@ Voir `SAFETY.md` pour les limites d'usage et `docs/PLAN.md` pour le plan de trav
 
 RamScope sera signé avec un certificat fourni par SignPath Foundation (mise en place en cours).
 
-- **Free code signing provided by SignPath.io, certificate by SignPath Foundation.**
+- **Signature de code gratuite fournie par SignPath.io, certificat de la SignPath Foundation.**
 - **Équipe et rôles** : projet solo maintenu par Roger Briguet (Bisse Studio). Le mainteneur occupe tous les rôles (commit, review, approbation des releases).
 - **Confidentialité** : ce programme ne transfère aucune information vers d'autres systèmes réseau, sauf à la demande explicite de l'utilisateur.
 - **Désinstallation** : aucune installation requise — supprimer le fichier `.exe` suffit. RamScope ne modifie le registre ni aucun fichier système.
