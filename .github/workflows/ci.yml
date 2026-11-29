@@ -47,6 +47,12 @@ jobs:
         working-directory: ramscope
         run: cargo clippy --all-targets -- -D warnings
 
+      - name: Run cargo audit
+        working-directory: ramscope
+        run: |
+          cargo install cargo-audit
+          cargo audit
+
       - name: Build release
         working-directory: ramscope
         run: cargo build --release
