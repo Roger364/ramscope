@@ -86,6 +86,13 @@ jobs:
           name: ramscope-release-${{ steps.version.outputs.version }}
           path: release/ramscope-${{ steps.version.outputs.version }}.exe
 
+      - name: Debug SignPath auth
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
+            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects")
+          echo "SignPath auth HTTP code: $code"
+
       - name: Submit to SignPath for signing
         id: signpath
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
