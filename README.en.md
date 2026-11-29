@@ -34,5 +34,5 @@ ramscope.exe --demo          # simulated data, no machine access
 
 ## Full documentation
 
-Detailed documentation (metrics, security, untested areas) is in French in [README.md](README.md).  
+Detailed documentation (metrics, security, untested areas) is in French in [README.md](README.md).
 See also `SAFETY.md`, `SECURITY.md`, `CONTRIBUTING.md`.
