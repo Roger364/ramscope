@@ -88,17 +88,17 @@ jobs:
 
       - name: Debug SignPath auth
         run: |
-          echo "=== Projects ==="
+          echo "=== Projects/ramscope ==="
           curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
-            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects" | head -c 500
+            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects/ramscope" | head -c 1000
           echo ""
-          echo "=== Users/Me ==="
+          echo "=== SigningPolicies/release-signing ==="
           curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
-            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Users/Me" | head -c 500
+            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/SigningPolicies/release-signing" | head -c 1000
           echo ""
-          echo "=== CurrentUser ==="
+          echo "=== Projects/ramscope/SigningPolicies/release-signing ==="
           curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
-            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/CurrentUser" | head -c 500
+            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects/ramscope/SigningPolicies/release-signing" | head -c 1000
           echo ""
 
       - name: Submit to SignPath for signing
