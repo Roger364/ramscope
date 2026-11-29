@@ -70,7 +70,7 @@ jobs:
         run: cargo build --release --locked
 
       - name: Verify evidence checksums
-        run: (cd docs/evidence && sha256sum -c SHA256SUMS)
+        run: sha256sum -c docs/evidence/SHA256SUMS
 
       - name: Prepare artifact
         run: |
@@ -99,6 +99,7 @@ jobs:
           github-artifact-id: ${{ steps.signpath-artifact.outputs.artifact-id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: signed
 
       - name: Use signed binary if available
