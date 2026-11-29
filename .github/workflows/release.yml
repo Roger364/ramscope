@@ -88,10 +88,18 @@ jobs:
 
       - name: Debug SignPath auth
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
-            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects")
-          echo "SignPath auth HTTP code: $code"
+          echo "=== Projects ==="
+          curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
+            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects" | head -c 500
+          echo ""
+          echo "=== Users/Me ==="
+          curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
+            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Users/Me" | head -c 500
+          echo ""
+          echo "=== CurrentUser ==="
+          curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
+            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/CurrentUser" | head -c 500
+          echo ""
 
       - name: Submit to SignPath for signing
         id: signpath
