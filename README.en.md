@@ -2,6 +2,8 @@
 
 > [🇫🇷 Français](README.md) · 🇬🇧 English (summary)
 
+![RamScope overview](docs/screenshots/ramscope-overview.png)
+
 Windows 10/11 tool that inventories memory, services, scheduled tasks and startup, explains what uses RAM, and proposes reversible settings. No file deletion, no change without explicit confirmation.
 
 ## Quick start
