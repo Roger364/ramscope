@@ -2,9 +2,9 @@
 
 ## État actuel
 
-- **Pas de signature** : le `.exe` n'est pas signé (v1.0.0). SmartScreen affiche un avertissement au premier lancement.
-- **Signature en cours** : demande soumise à SignPath Foundation (novembre 2026). Le workflow `release.yml` est prêt à signer dès que SignPath approuve le projet et que les variables/secrets GitHub sont configurés.
-- **Release existante** : v1.0.0 publiée sur GitHub (binaire non signé + SHA-256).
+- **Signature active (test)** : certificat auto-signé `Bisse Studio` (thumbprint `59390B9ED69E063BBA4C8D2152B5C0D211A91E0B`), statut Authenticode `UnknownError` (racine non approuvée), suffisant pour les releases internes.
+- **Certificat Foundation OV** : demande soumise le 2026-11-30 **pour DiskMap** (pas encore pour RamScope). Aucun certificat OV dans SignPath pour l'instant ; l'auto-signé continue de signer les releases en attendant l'approbation.
+- **Workflow** : `release.yml` utilise l'API REST SignPath directe (pas l'action GitHub connector), include SignPath `ramscope-*.exe`.
 - La page site renvoie vers GitHub + instructions de compilation et de vérification du SHA-256.
 
 ## Piste choisie : SignPath.io
