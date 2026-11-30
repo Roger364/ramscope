@@ -86,48 +86,69 @@ jobs:
           name: ramscope-release-${{ steps.version.outputs.version }}
           path: release/ramscope-${{ steps.version.outputs.version }}.exe
 
-      - name: Debug SignPath auth
+      - name: Zip artifact for SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         run: |
-          echo "=== Projects/ramscope ==="
-          curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
-            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects/ramscope" | head -c 1000
-          echo ""
-          echo "=== SigningPolicies/release-signing ==="
-          curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
-            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/SigningPolicies/release-signing" | head -c 1000
-          echo ""
-          echo "=== Projects/ramscope/SigningPolicies/release-signing ==="
-          curl -s -H "Authorization: Bearer ${{ secrets.SIGNPATH_API_TOKEN }}" \
-            "https://app.signpath.io/Api/v1/${{ vars.SIGNPATH_ORGANIZATION_ID }}/Projects/ramscope/SigningPolicies/release-signing" | head -c 1000
-          echo ""
+          cd release
+          powershell -Command "Compress-Archive -Path 'ramscope-${{ steps.version.outputs.version }}.exe' -DestinationPath 'ramscope-${{ steps.version.outputs.version }}.zip' -Force"
 
-      - name: Submit to SignPath for signing
+      - name: Submit to SignPath (REST API)
         id: signpath
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ramscope
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: windows-exe
-          github-artifact-id: ${{ steps.signpath-artifact.outputs.artifact-id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
+        run: |
+          ORG="${{ vars.SIGNPATH_ORGANIZATION_ID }}"
+          TOKEN="${{ secrets.SIGNPATH_API_TOKEN }}"
+          VERSION="${{ steps.version.outputs.version }}"
+          ZIP="release/ramscope-${VERSION}.zip"
+          curl -s -D /tmp/headers.txt -o /tmp/submit.json -w "\nHTTP:%{http_code}\n" \
+            -H "Authorization: Bearer $TOKEN" \
+            -F "projectSlug=ramscope" \
+            -F "signingPolicySlug=release-signing" \
+            -F "artifactConfigurationSlug=windows-exe" \
+            -F "artifact=@${ZIP}" \
+            "https://app.signpath.io/Api/v1/${ORG}/SigningRequests/SubmitWithArtifact"
+          echo "--- headers ---"; cat /tmp/headers.txt
+          echo "--- response ---"; cat /tmp/submit.json
+          LOC=$(grep -i '^Location:' /tmp/headers.txt | tr -d '\r' | sed 's/Location: //i')
+          echo "location=$LOC" >> "$GITHUB_OUTPUT"
+          SRID=$(echo "$LOC" | sed 's#.*/##')
+          echo "sr_id=$SRID" >> "$GITHUB_OUTPUT"
+          echo "Signing request: $SRID"
 
-      - name: Use signed binary if available
+      - name: Wait for signing
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         run: |
-          if [ -f "signed/ramscope-${{ steps.version.outputs.version }}.exe" ]; then
-            cp "signed/ramscope-${{ steps.version.outputs.version }}.exe" "release/ramscope-${{ steps.version.outputs.version }}.exe"
-            cd release && sha256sum "ramscope-${{ steps.version.outputs.version }}.exe" > "ramscope-${{ steps.version.outputs.version }}.exe.sha256"
-            echo "Signed binary used."
-          else
-            echo "::error::Signed binary not found, using unsigned build."
-            exit 1
-          fi
+          ORG="${{ vars.SIGNPATH_ORGANIZATION_ID }}"
+          TOKEN="${{ secrets.SIGNPATH_API_TOKEN }}"
+          SRID="${{ steps.signpath.outputs.sr_id }}"
+          for i in $(seq 1 60); do
+            resp=$(curl -s -H "Authorization: Bearer $TOKEN" "https://app.signpath.io/Api/v1/${ORG}/SigningRequests/${SRID}")
+            echo "$resp" | head -c 300; echo ""
+            status=$(echo "$resp" | grep -o '"status":"[^"]*"' | head -1 | sed 's/.*:"//;s/"//')
+            echo "status=$status"
+            case "$status" in
+              *Completed*) break ;;
+              *Failed*|*Rejected*|*Canceled*) echo "::error::Signing failed: $status"; exit 1 ;;
+            esac
+            sleep 10
+          done
+
+      - name: Download signed artifact
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        run: |
+          ORG="${{ vars.SIGNPATH_ORGANIZATION_ID }}"
+          TOKEN="${{ secrets.SIGNPATH_API_TOKEN }}"
+          SRID="${{ steps.signpath.outputs.sr_id }}"
+          VERSION="${{ steps.version.outputs.version }}"
+          curl -s -H "Authorization: Bearer $TOKEN" -o "signed.zip" "https://app.signpath.io/Api/v1/${ORG}/SigningRequests/${SRID}/SignedArtifact"
+          echo "Downloaded signed.zip"; ls -lh signed.zip
+          mkdir -p signed
+          powershell -Command "Expand-Archive -Path 'signed.zip' -DestinationPath 'signed' -Force"
+          find signed -type f
+          SIGNED_EXE=$(find signed -name '*.exe' | head -1)
+          echo "Signed exe: $SIGNED_EXE"
+          cp "$SIGNED_EXE" "release/ramscope-${VERSION}.exe"
+          cd release && sha256sum "ramscope-${VERSION}.exe" > "ramscope-${VERSION}.exe.sha256"
 
       - name: Warn if unsigned
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID == '' }}
